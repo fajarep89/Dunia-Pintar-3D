@@ -51,7 +51,14 @@ scene.background = new THREE.Color(0x8fd3ff);
 scene.fog = new THREE.Fog(0x8fd3ff, 70, 260);
 
 const camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, .1, 500);
-const renderer = new THREE.WebGLRenderer({antialias:true});
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+} catch (e) {
+  document.getElementById('game').innerHTML =
+    '<div style="color:white;background:#b00020;padding:24px;font:16px Arial;position:fixed;inset:0">WebGL tidak tersedia di browser ini. Coba buka dengan Google Chrome versi terbaru.</div>';
+  return;
+}
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.shadowMap.enabled = true;
@@ -81,7 +88,7 @@ function cyl(r,h,m,x,y,z){
 function label(text,x,z){
  const c=document.createElement('canvas'); c.width=420;c.height=90;
  const ctx=c.getContext('2d');ctx.fillStyle='rgba(255,255,255,.94)';
- ctx.roundRect(4,4,412,82,15);ctx.fill();
+ ctx.fillRect(4,4,412,82);
  ctx.fillStyle='#172b3d';ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,210,46);
  const t=new THREE.CanvasTexture(c); const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));
  s.scale.set(8.5,1.8,1);s.position.set(x,6.4,z);scene.add(s); return s;
@@ -206,7 +213,7 @@ function loop(){
  renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-say('Selamat datang di Dunia Pintar!');
+setTimeout(() => say('Selamat datang di Dunia Pintar!'), 300);
 loop();
 })();
 </script>
